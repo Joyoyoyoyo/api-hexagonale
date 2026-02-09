@@ -1,0 +1,53 @@
+services:
+  # Service de l'API (Apache + PHP)
+  api:
+    build: ./docker/php
+    container_name: php_api_app
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8000:80"
+    environment:
+    - TZ=Europe/Paris  
+    env_file:
+      - .env
+    networks:
+      - api_network
+
+  # Base de données MySQL
+  db:
+    image: mysql:8.0
+    container_name: php_api_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ma_base_api
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Paris
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/database/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    networks:
+      - api_network
+
+  # Interface PHPMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest # Correction du nom de l'image
+    container_name: php_api_pma
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "8080:80"
+    networks:
+      - api_network
+
+# Réseaux Docker
+networks:
+  api_network:
+    driver: bridge
+
+# Volumes persistants pour MySQL
+volumes:
+  db_data:

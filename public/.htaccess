@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# 1. Optionnel : Empêcher de lister le contenu des dossiers
+Options -Indexes
+
+# 2. Si le fichier demandé existe réellement (ex: une image, un .css)
+# on le sert normalement sans passer par PHP.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# 3. Pour tout le reste (le routage virtuel), on envoie tout à index.php
+# On utilise QSA pour garder les paramètres (ex: ?name=Monoprix)
+RewriteRule ^ index.php [QSA,L]
